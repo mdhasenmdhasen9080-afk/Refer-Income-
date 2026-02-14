@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Earn Pro App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            --success-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --card-bg: #ffffff;
+            --bg-color: #f0f2f5;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --radius: 20px;
+            --shadow: 0 10px 30px rgba(0,0,0,0.08);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Hind Siliguri', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,0) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,0) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,0) 0, transparent 50%);
+            color: var(--text-dark); 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden; 
+        }
+
+        .hidden { display: none !important; }
+        
+        .btn { 
+            padding: 14px 24px; 
+            border: none; 
+            border-radius: 15px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            width: 100%; 
+            font-size: 1rem; 
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            text-align: center;
+            text-decoration: none;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { 
+            background: var(--primary-gradient); 
+            color: white; 
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4);
+        }
+        .btn-outline { 
+            border: 2px solid #764ba2; 
+            background: transparent; 
+            color: #764ba2; 
+        }
+        
+        #auth-section, #app-section { width: 100vw; height: 100vh; position: fixed; top: 0; left: 0; display: flex; flex-direction: column; background: #fff; z-index: 10; transition: opacity 0.4s ease; }
+        #app-section { background: var(--bg-color); z-index: 5; }
+        
+        header { 
+            background: var(--glass-bg); 
+            backdrop-filter: blur(10px);
+            color: var(--text-dark);
+            padding: 15px 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03); 
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .user-info h3 { font-size: 1.1rem; font-weight: 700; color: #333; }
+        .user-info p { font-size: 0.8rem; color: var(--text-light); }
+
+        .auth-container { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            background: linear-gradient(120deg, #e0c3fc 0%, #8ec5fc 100%);
+            padding: 20px;
+        }
+        .auth-card { 
+            background: white; 
+            padding: 40px 30px; 
+            border-radius: 30px; 
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15); 
+            text-align: center; 
+            width: 100%; 
+            max-width: 400px;
+            animation: slideUp 0.5s ease-out;
+        }
+        .auth-logo { width: 80px; height: 80px; background: var(--primary-gradient); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; box-shadow: 0 10px 20px rgba(118, 75, 162, 0.3); }
+        
+        .input-group { margin-bottom: 20px; text-align: left; position: relative; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 0.9rem; font-weight: 600; color: #555; margin-left: 5px; }
+        .input-group input, .input-group select { 
+            width: 100%; 
+            padding: 14px 15px; 
+            border: 2px solid #eee; 
+            border-radius: 15px; 
+            outline: none; 
+            appearance: none; 
+            background: #f9f9f9;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        .input-group input:focus { border-color: #764ba2; background: #fff; box-shadow: 0 0 0 4px rgba(118, 75, 162, 0.1); }
+
+        .balance-card { 
+            background: var(--primary-gradient); 
+            color: white; 
+            padding: 30px; 
+            border-radius: 25px; 
+            text-align: center; 
+            margin-bottom: 25px; 
+            box-shadow: 0 15px 35px rgba(118, 75, 162, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: -50px; right: -50px;
+            width: 150px; height: 150px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+        .balance-card h1 { font-size: 2.8rem; margin: 10px 0; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .status-badge { 
+            display: inline-block; 
+            background: rgba(255,255,255,0.25); 
+            backdrop-filter: blur(5px);
+            padding: 6px 20px; 
+            border-radius: 50px; 
+            font-size: 0.85rem; 
+            margin-top: 10px; 
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.4s ease;
+        }
+        .list-item { 
+            background: white; 
+            padding: 15px; 
+            margin-bottom: 12px; 
+            border-radius: 16px; 
+            border: 1px solid #f0f0f0;
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            transition: transform 0.2s;
+        }
+        .list-item:hover { transform: translateY(-2px); border-color: #e0e0e0; }
+        
+        .refer-stats {
+            display: flex;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            padding: 20px;
+            border-radius: 18px;
+            margin-bottom: 20px;
+            justify-content: space-around;
+        }
+        .stat-box { text-align: center; }
+        .stat-box h2 { font-size: 2rem; color: #764ba2; }
+        .refer-code-box { 
+            background: #f8f9fa; 
+            border: 2px dashed #ced4da; 
+            color: #495057; 
+            font-size: 1.3rem; 
+            font-weight: bold; 
+            padding: 20px; 
+            border-radius: 15px; 
+            margin: 15px 0; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        
+        .bottom-nav { 
+            position: fixed; 
+            bottom: 20px; 
+            left: 50%; 
+            transform: translateX(-50%);
+            width: 90%; 
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.9); 
+            backdrop-filter: blur(12px);
+            display: flex; 
+            justify-content: space-around; 
+            padding: 12px 10px; 
+            border-radius: 25px; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1); 
+            z-index: 100;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #9ca3af; font-size: 0.7rem; cursor: pointer; transition: all 0.3s; flex: 1; }
+        .nav-item.active { color: #764ba2; transform: translateY(-3px); }
+        .nav-item i { font-size: 1.4rem; margin-bottom: 4px; transition: transform 0.3s; }
+        .nav-item.active i { transform: scale(1.1); }
+
+        .modal-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.5); 
+            backdrop-filter: blur(5px);
+            z-index: 200; 
+            display: flex; align-items: center; justify-content: center; 
+            opacity: 0; pointer-events: none; transition: opacity 0.3s; 
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: all; }
+        .modal-content { 
+            background: white; 
+            width: 92%; 
+            max-width: 400px; 
+            padding: 25px; 
+            border-radius: 25px; 
+            max-height: 90vh; 
+            overflow-y: auto; 
+            transform: scale(0.9);
+            transition: transform 0.3s;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .modal-overlay.open .modal-content { transform: scale(1); }
+
+        .pm-card { 
+            flex: 1; 
+            padding: 15px; 
+            border: 2px solid #f0f0f0; 
+            border-radius: 15px; 
+            text-align: center; 
+            cursor: pointer; 
+            transition: all 0.3s; 
+            background: #fff;
+        }
+        .pm-card.selected { 
+            border-color: #764ba2; 
+            background: #f3eefd; 
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.15);
+        }
+        .pm-logo { 
+            width: 40px; height: 40px; border-radius: 50%; color: white; 
+            display: flex; align-items: center; justify-content: center; 
+            margin: 0 auto 8px; font-weight: bold; font-size: 1.1rem; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .pm-bkash .pm-logo { background: #E2136E; }
+        .pm-nagad .pm-logo { background: #F7941D; }
+
+        .toast { 
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-20px); 
+            background: #333; color: #fff; padding: 12px 24px; border-radius: 50px; 
+            z-index: 1000; font-size: 0.9rem; opacity: 0; transition: all 0.3s; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        main { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 100px; scroll-behavior: smooth; }
+        
+        .download-card {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            border-radius: 20px;
+            margin-top: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .download-icon { font-size: 2.5rem; margin-bottom: 10px; color: #4facfe; }
+        
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <!-- Auth Section -->
+    <section id="auth-section">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-logo"><i class="fas fa-wallet"></i></div>
+                <h2 id="auth-title" style="margin-bottom: 25px; color: #333;">স্বাগতম</h2>
+                <form id="auth-form">
+                    <div class="input-group" id="name-group" style="display:none;">
+                        <label>আপনার নাম</label>
+                        <input type="text" id="auth-name" placeholder="পুরো নাম লিখুন">
+                    </div>
+                    <div class="input-group">
+                        <label>ইমেইল এড্রেস</label>
+                        <input type="email" id="auth-email" placeholder="example@gmail.com" required>
+                    </div>
+                    <div class="input-group">
+                        <label>পাসওয়ার্ড</label>
+                        <input type="password" id="auth-pass" placeholder="******" required>
+                    </div>
+                    <div class="input-group" id="ref-group" style="display:none;">
+                        <label>রেফার কোড (Optional)</label>
+                        <input type="text" id="auth-ref" placeholder="XXXXXX">
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="auth-btn" style="margin-top:10px;">লগইন করুন</button>
+                </form>
+                <div style="margin-top:20px; font-size:0.9rem;">
+                    <span id="toggle-auth" style="color:#764ba2; cursor:pointer; font-weight:600;">একাউন্ট নেই? সাইন আপ করুন</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- App Section -->
+    <section id="app-section" class="hidden">
+        <header>
+            <div class="user-info">
+                <h3 id="header-username">User</h3>
+                <p id="header-email">mail@mail.com</p>
+            </div>
+            <div style="background: #f0f2f5; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;" onclick="handleLogout()">
+                <i class="fas fa-sign-out-alt" style="color: #ef4444;"></i>
+            </div>
+        </header>
+
+        <main id="main-content">
+            <div id="view-home" class="view">
+                <div class="balance-card">
+                    <p style="font-weight: 500; opacity: 0.9;">মোট ব্যালেন্স</p>
+                    <h1>৳ <span id="user-balance">0.00</span></h1>
+                    <div class="status-badge" id="account-status-badge">ইনএক্টিভ ইউজার</div>
+                </div>
+
+                <div id="activation-cta" class="content-card" style="border-left: 5px solid #ef4444; background: #fff5f5;">
+                    <div style="display:flex; align-items:center; gap:15px; margin-bottom:15px;">
+                        <div style="width:50px; height:50px; background:#ffebee; border-radius:12px; display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-user-lock" style="color:#ef4444; font-size:1.2rem;"></i>
+                        </div>
+                        <div>
+                            <h4 style="color:#c0392b;">একাউন্ট ভেরিফাই করুন</h4>
+                            <p style="font-size:0.8rem; color:#7f8c8d;">টাকা তোলার জন্য একাউন্ট একটিভ করুন</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="openActivationModal()">এখনই এক্টিভ করুন</button>
+                </div>
+
+                <div id="activation-success-msg" class="content-card hidden" style="border-left: 5px solid #10b981; background: #ecfdf5;">
+                    <div style="display:flex; align-items:center; gap:15px;">
+                        <div style="width:50px; height:50px; background:#d1fae5; border-radius:12px; display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-check-circle" style="color:#10b981; font-size:1.2rem;"></i>
+                        </div>
+                        <div>
+                            <h4 style="color:#059669;">একাউন্ট ভেরিফাইড</h4>
+                            <p style="font-size:0.8rem; color:#059669;">আপনি এখন টাকা তুলতে পারবেন</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Download Card (Empty by default, filled by JS) -->
+                <div id="app-download-cta" class="download-card hidden"></div>
+            </div>
+
+            <!-- Refer View -->
+            <div id="view-refer" class="view hidden">
+                <div class="content-card">
+                    <h3 style="margin-bottom:20px;">রেফারের তথ্য</h3>
+                    <div class="refer-stats">
+                        <div class="stat-box">
+                            <h2 id="total-refers-count">0</h2>
+                            <p style="font-size:0.8rem; color:#777;">মোট রেফার</p>
+                        </div>
+                        <div class="stat-box">
+                            <h2 style="color:#10b981;">৳10</h2>
+                            <p style="font-size:0.8rem; color:#777;">প্রতি রেফারে</p>
+                        </div>
+                    </div>
+                    
+                    <p style="font-size: 0.9rem; color: #555; font-weight: 600;">আপনার রেফার কোড:</p>
+                    <div id="refer-code-container">
+                        <div class="refer-code-box">
+                            <span style="color:#aaa; font-size:1rem;"><i class="fas fa-lock"></i> লক করা</span>
+                        </div>
+                    </div>
+
+                    <p style="font-size: 0.9rem; color: #555; font-weight: 600; margin-top:15px;">শেয়ারিং লিংক:</p>
+                    <div class="list-item">
+                        <span id="full-refer-link" style="font-size:0.85rem; color:#666; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width: 70%;">Loading...</span>
+                        <i class="far fa-copy" style="color:#764ba2; cursor:pointer; padding:5px;" onclick="copyReferLink()"></i>
+                    </div>
+
+                    <button class="btn btn-primary" style="margin-top:20px;" onclick="shareReferLink()">
+                        <i class="fas fa-share-alt"></i> শেয়ার করুন
+                    </button>
+                </div>
+            </div>
+
+            <!-- Wallet View -->
+            <div id="view-wallet" class="view hidden">
+                <h2 style="text-align:center; margin-bottom:20px; font-weight:700; color:#333;">পেমেন্ট রিকোয়েস্ট</h2>
+                <div class="content-card">
+                    <div class="input-group">
+                        <label>পেমেন্ট মেথড</label>
+                        <select id="w-method" style="width:100%; padding:14px; border-radius:15px; border:2px solid #eee; background:#f9f9f9;">
+                            <option value="Bkash">বিকাশ (Bkash)</option>
+                            <option value="Nagad">নগদ (Nagad)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>মোবাইল নম্বর</label>
+                        <input type="number" id="w-number" placeholder="017xxxxxxxx">
+                    </div>
+                    <div class="input-group">
+                        <label>টাকার পরিমাণ</label>
+                        <input type="number" id="w-amount" placeholder="সর্বনিম্ন ৫০ টাকা">
+                    </div>
+                    <button class="btn btn-primary" onclick="submitWithdraw()">জমা দিন</button>
+                </div>
+                
+                <div style="text-align:center; margin-top:20px; color:#999; font-size:0.8rem;">
+                    <i class="fas fa-shield-alt"></i> পেমেন্ট প্রসেস হতে ২৪ ঘন্টা সময় লাগতে পারে
+                </div>
+            </div>
+
+            <!-- Mission View -->
+            <div id="view-mission" class="view hidden">
+                <h2 style="margin-bottom:20px; font-weight:700;">ডেইলি মিশন</h2>
+                <div id="mission-list-container" style="display:flex; flex-direction:column; gap:15px;"></div>
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('home', this)"><i class="fas fa-home"></i><span>হোম</span></div>
+            <div class="nav-item" onclick="switchTab('refer', this)"><i class="fas fa-user-plus"></i><span>রেফার</span></div>
+            <div class="nav-item" onclick="switchTab('wallet', this)"><i class="fas fa-wallet"></i><span>ওয়ালেট</span></div>
+            <div class="nav-item" onclick="switchTab('mission', this)"><i class="fas fa-bullseye"></i><span>মিশন</span></div>
+        </nav>
+    </section>
+
+    <!-- Activation Modal -->
+    <div class="modal-overlay" id="activation-modal">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h3 style="font-size:1.3rem;">একাউন্ট এক্টিভেশন</h3>
+                <i class="fas fa-times" onclick="closeActivationModal()" style="font-size:1.2rem; cursor:pointer; color:#999;"></i>
+            </div>
+            
+            <p style="margin-bottom:20px; font-size:0.9rem; color:#666;">নিচের যেকোনো একটি নম্বরে <strong>১৫ টাকা</strong> পাঠান এবং TrxID দিন:</p>
+            
+            <div class="payment-method-selector" style="display:flex; gap:15px; margin-bottom:20px;">
+                <div class="pm-card pm-bkash selected" id="pm-bkash" onclick="selectPaymentMethod('bkash')">
+                    <div class="pm-logo">b</div>
+                    <span style="font-size:0.9rem; font-weight:600;">বিকাশ</span>
+                </div>
+                <div class="pm-card pm-nagad" id="pm-nagad" onclick="selectPaymentMethod('nagad')">
+                    <div class="pm-logo">n</div>
+                    <span style="font-size:0.9rem; font-weight:600;">নগদ</span>
+                </div>
+            </div>
+
+            <div style="background:#f8f9fa; padding:20px; border-radius:15px; margin-bottom:20px; text-align:center; border:1px dashed #ccc;">
+                <p style="font-size:0.8rem; color:#888; margin-bottom:5px;">পেমেন্ট নম্বর:</p>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:1.5rem; font-weight:700; color:#333; letter-spacing:1px;" id="activation-number">...</span>
+                    <i class="far fa-copy" style="color:#764ba2; cursor:pointer; font-size:1.2rem;" onclick="copyActivationNumber()"></i>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>TrxID (ট্রানজেকশন আইডি)</label>
+                <input type="text" id="trx-input" placeholder="উদাহরণ: 8H3KJ9..." style="background:#f9f9f9;">
+            </div>
+            <button class="btn btn-primary" onclick="submitActivation()">ভেরিফাই করুন</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDAHnctaQlh19CPPUKjOf47nHQNE4ZN8XM",
+            authDomain: "wifi-password-e64c8.firebaseapp.com",
+            databaseURL: "https://wifi-password-e64c8-default-rtdb.firebaseio.com",
+            projectId: "wifi-password-e64c8",
+            storageBucket: "wifi-password-e64c8.firebasestorage.app",
+            messagingSenderId: "961075651518",
+            appId: "1:961075651518:web:c911c0d9db860aacb38fef"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        let userBalance = 0;
+        let totalRefers = 0;
+        let currentUser = null;
+        let adminReferLink = "https://mdhasenmdhasen9080-afk.github.io/All-App-Veryfy-/";
+        
+        // Dynamic Activation Numbers (Default Fallback)
+        let activationNumbers = {
+            bkash: "01727172701",
+            nagad: "01934984690"
+        };
+        let selectedActivationMethod = 'bkash';
+
+        const apiUrlBase = "https://services.leadconnectorhq.com/payments/transactions";
+
+        // --- DEVICE ID LOGIC START ---
+        function getDeviceId() {
+            let deviceId = localStorage.getItem('app_device_id');
+            if (!deviceId) {
+                const nav = window.navigator;
+                const screen = window.screen;
+                const id = [
+                    nav.userAgent,
+                    nav.language,
+                    screen.colorDepth,
+                    screen.width + 'x' + screen.height,
+                    new Date().getTimezoneOffset(),
+                    !!nav.cookie,
+                    !!nav.doNotTrack
+                ].join('.');
+                let hash = 0;
+                for (let i = 0; i < id.length; i++) {
+                    const char = id.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash;
+                }
+                deviceId = 'dev_' + Math.abs(hash).toString(16) + Date.now().toString(36);
+                localStorage.setItem('app_device_id', deviceId);
+            }
+            return deviceId;
+        }
+        // --- DEVICE ID LOGIC END ---
+
+        // Auth Logic
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlRefCode = urlParams.get('ref');
+        if(urlRefCode) { document.getElementById('auth-ref').value = urlRefCode; toggleAuthMode(); }
+
+        let isLoginMode = true;
+        document.getElementById('toggle-auth').onclick = toggleAuthMode;
+
+        function toggleAuthMode(){
+            isLoginMode = !isLoginMode;
+            const title = document.getElementById('auth-title');
+            const btn = document.getElementById('auth-btn');
+            const toggleText = document.getElementById('toggle-auth');
+            const nameGroup = document.getElementById('name-group');
+            const refGroup = document.getElementById('ref-group');
+
+            if(isLoginMode) {
+                title.innerText = "স্বাগতম";
+                btn.innerText = "লগইন করুন";
+                toggleText.innerText = "একাউন্ট নেই? সাইন আপ করুন";
+                nameGroup.style.display = "none";
+                refGroup.style.display = "none";
+            } else {
+                title.innerText = "নতুন একাউন্ট";
+                btn.innerText = "রেজিস্টার";
+                toggleText.innerText = "আগেই একাউন্ট আছে? লগইন করুন";
+                nameGroup.style.display = "block";
+                refGroup.style.display = "block";
+            }
+        }
+
+        document.getElementById('auth-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value;
+            const pass = document.getElementById('auth-pass').value;
+            const btn = document.getElementById('auth-btn');
+            
+            const originalBtnText = btn.innerText;
+            btn.innerText = "প্রসেসিং...";
+            btn.style.opacity = "0.7";
+
+            if(isLoginMode){
+                try{ 
+                    await auth.signInWithEmailAndPassword(email, pass); 
+                    showToast('লগইন সফল হয়েছে','success'); 
+                } catch(err){ 
+                    showToast(err.message,'error'); 
+                }
+            } else {
+                const currentDeviceId = getDeviceId();
+                try {
+                    const devicesRef = db.ref('device_registry');
+                    const snapshot = await devicesRef.child(currentDeviceId).once('value');
+                    
+                    if (snapshot.exists()) {
+                        btn.innerText = originalBtnText;
+                        btn.style.opacity = "1";
+                        showToast('দুঃখিত! এই ফোনে ইতিমধ্যেই একটি অ্যাকাউন্ট রয়েছে। দয়া করে লগইন করুন।', 'error');
+                        return;
+                    }
+
+                    const userCred = await auth.createUserWithEmailAndPassword(email, pass);
+                    const user = userCred.user;
+                    const code = generateRefCode(8);
+                    
+                    await db.ref('users/'+user.uid).set({
+                        username: document.getElementById('auth-name').value,
+                        email: email, balance: 0, isActive: false,
+                        referCode: code, referredBy: document.getElementById('auth-ref').value || null,
+                        totalRefers: 0, missions: {},
+                        deviceId: currentDeviceId
+                    });
+
+                    await db.ref('device_registry/'+currentDeviceId).set({
+                        uid: user.uid,
+                        timestamp: Date.now()
+                    });
+
+                    showToast('সাইন আপ সফল হয়েছে','success');
+
+                } catch(err) { 
+                    if(err.code === 'auth/email-already-in-use') {
+                         showToast('এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে','error');
+                    } else {
+                         showToast(err.message,'error');
+                    }
+                }
+            }
+            
+            btn.innerText = originalBtnText;
+            btn.style.opacity = "1";
+        };
+
+        auth.onAuthStateChanged(user => {
+            currentUser = user;
+            if(user){
+                document.getElementById('auth-section').classList.add('hidden');
+                document.getElementById('app-section').classList.remove('hidden');
+                loadUserData(user.uid);
+                // Load Activation Numbers from Firebase
+                loadActivationNumbers();
+            } else {
+                document.getElementById('app-section').classList.add('hidden');
+                document.getElementById('auth-section').classList.remove('hidden');
+            }
+        });
+
+        // NEW: Load Activation Numbers Function
+        function loadActivationNumbers() {
+            db.ref('settings/activationNumbers').on('value', snap => {
+                const data = snap.val();
+                if(data) {
+                    activationNumbers = data;
+                    // Update UI if modal is open
+                    updateActivationDisplay();
+                }
+            });
+        }
+
+        function updateActivationDisplay() {
+            const numberDisplay = document.getElementById('activation-number');
+            if(numberDisplay) {
+                numberDisplay.innerText = activationNumbers[selectedActivationMethod] || "...";
+            }
+        }
+
+        async function loadUserData(uid){
+            const settingSnap = await db.ref('settings').once('value');
+            const settings = settingSnap.val() || {};
+            if(settings.referLink) adminReferLink = settings.referLink;
+
+            // --- FIX FOR FAST DOWNLOAD ---
+            // Using direct HTML anchor tag instead of JS window.open for instant response
+            const downloadLink = settings.appDownloadLink;
+            if(downloadLink) {
+                const dlContainer = document.getElementById('app-download-cta');
+                dlContainer.classList.remove('hidden');
+                dlContainer.innerHTML = `
+                    <i class="fas fa-mobile-alt download-icon"></i>
+                    <h3 style="margin-bottom: 10px;">অ্যাপ ডাউনলোড করুন</h3>
+                    <p style="font-size: 0.85rem; margin-bottom: 15px; opacity: 0.8;">আমাদের অফিশিয়াল অ্যাপ ডাউনলোড করে আরও সুবিধা নিন</p>
+                    <a href="${downloadLink}" target="_blank" class="btn btn-primary" style="background: white; color: #333; box-shadow: none; text-decoration:none; display:block;">ডাউনলোড করুন</a>
+                `;
+            }
+            // ------------------------------
+
+            db.ref('users/'+uid).on('value', snap => {
+                const d = snap.val();
+                if(!d) return;
+                
+                document.getElementById('header-username').innerText = d.username || 'User';
+                document.getElementById('header-email').innerText = d.email;
+                userBalance = d.balance || 0;
+                totalRefers = d.totalRefers || 0;
+                
+                animateValue("user-balance", parseFloat(document.getElementById('user-balance').innerText), userBalance, 1000);
+                document.getElementById('total-refers-count').innerText = totalRefers;
+                
+                const code = d.referCode || generateRefCode(8);
+                if(!d.referCode) db.ref('users/'+uid).update({referCode: code});
+                
+                const fullLink = adminReferLink + "?ref=" + code;
+                document.getElementById('full-refer-link').innerText = fullLink;
+                
+                const activationCta = document.getElementById('activation-cta');
+                const activationSuccess = document.getElementById('activation-success-msg');
+                const badge = document.getElementById('account-status-badge');
+                const referContainer = document.getElementById('refer-code-container');
+
+                if(d.isActive){
+                    activationCta.classList.add('hidden');
+                    activationSuccess.classList.remove('hidden');
+                    badge.innerText = "ভেরিফাইড ইউজার";
+                    badge.style.background = "rgba(255,255,255,0.3)";
+                    referContainer.innerHTML = `
+                        <div class="refer-code-box" style="border-color: #764ba2; background: #f3eefd;">
+                            <span>${code}</span>
+                            <i class="far fa-copy" style="color:#764ba2; cursor:pointer;" onclick="copyText('${code}')"></i>
+                        </div>`;
+                } else {
+                    activationCta.classList.remove('hidden');
+                    activationSuccess.classList.add('hidden');
+                    badge.innerText = "ইনএক্টিভ ইউজার";
+                    badge.style.background = "rgba(239, 68, 68, 0.2)";
+                    referContainer.innerHTML = `<div class="refer-code-box"><span style="color:#aaa; font-size:1rem;"><i class="fas fa-lock"></i> লক করা</span></div>`;
+                }
+
+                loadMissions(d.missions || {});
+            });
+        }
+
+        function loadMissions(userMissions) {
+            db.ref('missions').on('value', snap => {
+                const m = snap.val() || {};
+                const list = document.getElementById('mission-list-container');
+                list.innerHTML = '';
+                
+                if(Object.keys(m).length === 0) {
+                    list.innerHTML = `<div style="text-align:center; color:#999; padding:20px;">বর্তমানে কোনো মিশন নেই</div>`;
+                    return;
+                }
+
+                Object.entries(m).forEach(([key, val]) => {
+                    const isClaimed = userMissions[key];
+                    const isCompleted = totalRefers >= val.target;
+                    let btnText = `${val.target - totalRefers} জন বাকি`;
+                    let isDisabled = true;
+                    let btnClass = "btn-outline";
+                    
+                    if(isClaimed) { 
+                        btnText = "প্রাপ্ত"; 
+                        isDisabled = true; 
+                        btnClass = "btn-primary"; 
+                        btnClass += " opacity-50"; 
+                    }
+                    else if(isCompleted) { 
+                        btnText = `${val.reward} টাকা নিন`; 
+                        isDisabled = false; 
+                        btnClass = "btn-primary";
+                    }
+
+                    list.innerHTML += `
+                    <div class="list-item" style="display:block; padding:20px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="width:40px; height:40px; background:#f3f4f6; border-radius:10px; display:flex; align-items:center; justify-content:center;">
+                                    <i class="fas fa-gift" style="color:#764ba2;"></i>
+                                </div>
+                                <strong style="font-size:1rem;">${val.title}</strong>
+                            </div>
+                            <span style="color:#10b981; font-weight:700;">+${val.reward} ৳</span>
+                        </div>
+                        <div style="font-size:0.85rem; color:#888; margin-bottom:15px;">টারগেট: ${val.target} জন রেফার</div>
+                        <button class="btn ${btnClass}" 
+                                style="${isDisabled ? 'opacity:0.6; cursor:not-allowed;' : ''}" 
+                                onclick="claimMission('${key}', ${val.reward}, ${isDisabled})" 
+                                ${isDisabled?'disabled':''}>
+                            ${btnText}
+                        </button>
+                    </div>`;
+                });
+            });
+        }
+
+        async function claimMission(missionId, reward, disabled) {
+            if(disabled) return;
+            
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "প্রসেসিং...";
+            
+            await db.ref('users/'+currentUser.uid).update({
+                balance: userBalance + reward,
+                [`missions/${missionId}`]: true
+            });
+            showToast('অভিনন্দন! রিওয়ার্ড প্রাপ্ত হয়েছে','success');
+        }
+
+        function openActivationModal() {
+            document.getElementById('activation-modal').classList.add('open');
+            selectPaymentMethod('bkash'); // Default selection
+            updateActivationDisplay(); // Ensure number is current
+        }
+
+        function closeActivationModal() {
+            document.getElementById('activation-modal').classList.remove('open');
+        }
+
+        function selectPaymentMethod(method) {
+            selectedActivationMethod = method;
+            document.querySelectorAll('.pm-card').forEach(c => c.classList.remove('selected'));
+            if(method === 'bkash') document.getElementById('pm-bkash').classList.add('selected');
+            if(method === 'nagad') document.getElementById('pm-nagad').classList.add('selected');
+            updateActivationDisplay();
+        }
+
+        function copyActivationNumber() {
+            const number = activationNumbers[selectedActivationMethod];
+            if(number) copyText(number);
+        }
+
+        async function submitActivation() {
+            const trx = document.getElementById('trx-input').value;
+            if(!trx) return showToast('অনুগ্রহ করে TrxID দিন','error');
+
+            const btn = document.querySelector('#activation-modal .btn-primary');
+            const originalText = btn.innerText;
+            btn.innerText = "যাচাই করা হচ্ছে...";
+
+            const userSnapshot = await db.ref('users/' + currentUser.uid).once('value');
+            const userData = userSnapshot.val();
+
+            if (userData.isActive === true) {
+                showToast('আপনার একাউন্টটি আগেই এক্টিভ করা হয়েছে!', 'error');
+                btn.innerText = originalText;
+                return;
+            }
+            
+            try {
+                const res = await fetch(apiUrlBase+'/'+trx);
+                if(res.ok) {
+                    await db.ref('users/'+currentUser.uid).update({
+                        isActive: true,
+                        referCode: userData.referCode || generateRefCode(8)
+                    });
+
+                    if(userData.referredBy){
+                        const q = db.ref('users').orderByChild('referCode').equalTo(userData.referredBy).limitToFirst(1);
+                        q.once('value', s => {
+                            if(s.exists()){
+                                const uid = Object.keys(s.val())[0];
+                                const data = Object.values(s.val())[0];
+                                db.ref('users/'+uid).update({
+                                    balance: (data.balance||0) + 10,
+                                    totalRefers: (data.totalRefers||0) + 1
+                                });
+                            }
+                        });
+                    }
+                    showToast('একাউন্ট সফলভাবে এক্টিভ করা হয়েছে!','success');
+                    closeActivationModal();
+                } else {
+                    showToast('দুঃখিত, TrxID সঠিক নয়','error');
+                }
+            } catch(e) { 
+                showToast('নেটওয়ার্ক ত্রুটি, আবার চেষ্টা করুন','error'); 
+            }
+            btn.innerText = originalText;
+        }
+
+        async function submitWithdraw(){
+            const method = document.getElementById('w-method').value;
+            const num = document.getElementById('w-number').value;
+            const amt = parseFloat(document.getElementById('w-amount').value);
+            
+            const settingSnap = await db.ref('settings/minWithdraw').once('value');
+            const minLimit = settingSnap.val() || 50;
+
+            if(!num || !amt || amt < minLimit) return showToast(`সর্বনিম্ন ${minLimit} টাকা রিকোয়েস্ট করুন`,'error');
+            if(amt > userBalance) return showToast('আপনার ব্যালেন্স পর্যাপ্ত নয়','error');
+
+            const btn = document.querySelector('#view-wallet .btn-primary');
+            btn.innerText = "পাঠানো হচ্ছে...";
+            
+            await db.ref('withdrawals').push({
+                userId: currentUser.uid,
+                email: currentUser.email,
+                method: method, number: num,
+                amount: amt, status: 'pending',
+                timestamp: Date.now()
+            });
+            showToast('পেমেন্ট রিকোয়েস্ট সফল হয়েছে','success');
+            document.getElementById('w-number').value = '';
+            document.getElementById('w-amount').value = '';
+            btn.innerText = "জমা দিন";
+        }
+
+        function switchTab(view, el){
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+            document.getElementById('view-'+view).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function handleLogout(){
+            if(confirm('আপনি কি লগআউট করতে চান?')) {
+                auth.signOut();
+                window.location.reload();
+            }
+        }
+
+        function showToast(msg, type){
+            const container = document.getElementById('toast-container');
+            const div = document.createElement('div');
+            div.className = 'toast';
+            const icon = type === 'success' ? '<i class="fas fa-check-circle" style="color:#10b981"></i>' : '<i class="fas fa-exclamation-circle" style="color:#ef4444"></i>';
+            div.innerHTML = `${icon} <span>${msg}</span>`;
+            
+            container.appendChild(div);
+            
+            setTimeout(() => div.classList.add('show'), 10);
+            
+            setTimeout(() => {
+                div.classList.remove('show');
+                setTimeout(() => div.remove(), 300);
+            }, 3000);
+        }
+
+        function generateRefCode(len){
+            let s = '';
+            const c = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            for(let i=0;i<len;i++) s+=c[Math.floor(Math.random()*c.length)];
+            return s;
+        }
+
+        async function copyReferLink() {
+            const linkText = document.getElementById('full-refer-link').innerText;
+            if (!linkText || linkText === "Loading...") return showToast('লিংক লোড হচ্ছে...', 'error');
+            try {
+                await navigator.clipboard.writeText(linkText);
+                showToast('লিংক কপি হয়েছে', 'success');
+            } catch (err) { showToast('কপি করতে ব্যর্থ হয়েছে', 'error'); }
+        }
+
+        async function copyText(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('কপি হয়েছে', 'success');
+            } catch (err) { showToast('কপি করতে ব্যর্থ হয়েছে', 'error'); }
+        }
+
+        async function shareReferLink() {
+            const linkText = document.getElementById('full-refer-link').innerText;
+            if (!linkText || linkText === "Loading...") return showToast('লিংক লোড হচ্ছে...', 'error');
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'Earn Money App', text: 'এই অ্যাপে জয়েন করুন এবং টাকা আয় করুন!', url: linkText });
+                } catch (err) { console.log('Share cancelled'); }
+            } else { copyReferLink(); }
+        }
+
+        function animateValue(id, start, end, duration) {
+            if (start === end) return;
+            const obj = document.getElementById(id);
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = (progress * (end - start) + start).toFixed(2);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+    </script>
+</body>
+</html>
